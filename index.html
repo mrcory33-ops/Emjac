@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<!-- PWA -->
+<link href="/manifest.webmanifest" rel="manifest"/>
+<meta content="#0b0b0c" name="theme-color"/>
+<link href="/favicon.png" rel="icon" type="image/png"/>
+<link href="/icon-192.png" rel="apple-touch-icon"/>
+<title>Emjac Mini App</title>
+<style>
+  :root{
+    /* Black/Gray foundation (enterprise) */
+    --bg:#0b0b0c;
+    --bg2:#111113;
+    --bgImage:url("backdrop.jpg"), url("./backdrop.jpg"), url("/backdrop.jpg");
+    --panel:rgba(255,255,255,.06);
+    --panel2:rgba(255,255,255,.10);
+
+    --card:#ffffff;
+    --card2:#f4f5f7;
+
+    --text:#111827;
+    --textOnDark:#f8fafc;
+    --muted:#6b7280;
+    --mutedOnDark:rgba(255,255,255,.70);
+
+    --accent:#000000;  /* keep foundation black */
+    --border:rgba(17,24,39,.14);
+    --borderOnDark:rgba(255,255,255,.10);
+
+    --shadow:0 18px 42px rgba(0,0,0,.35);
+    --shadowSoft:0 10px 26px rgba(0,0,0,.22);
+
+    --good:#166534;
+    --bad:#991b1b;
+    --warn:#b45309;
+
+    --ring:rgba(17,24,39,.16);
+
+    --radius:18px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    background:
+      radial-gradient(1200px 700px at 20% 10%, rgba(255,255,255,.06), transparent 60%),
+      radial-gradient(900px 600px at 80% 0%, rgba(255,255,255,.04), transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2)), var(--bgImage);
+    color:var(--text);
+  }
+
+  /* Overlay */
+  .navOverlay{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; z-index:2500;}
+  .navOverlay.show{display:block;}
+
+  /* Side nav */
+  .sideNav{
+    position:fixed; top:0; left:0;
+    width:240px; height:100vh;
+    padding:18px 14px;
+    background:rgba(0,0,0,.55);
+    border-right:1px solid var(--borderOnDark);
+    backdrop-filter: blur(10px);
+    z-index:3000;
+  }
+  .sideNav .navTitle{
+    font-weight:900; color:var(--textOnDark);
+    margin:0 0 12px; font-size:12px; letter-spacing:.3px;
+    text-transform:uppercase;
+    opacity:.9;
+  }
+  .sideNav .navBtns{display:flex; flex-direction:column; gap:10px;}
+  .sideNav button{width:100%; justify-content:flex-start; gap:10px; padding:12px 12px;}
+  .sideNav .hint{color:var(--mutedOnDark);}
+
+  /* Header */
+  header{
+    position:sticky; top:0; z-index:2000;
+    padding:16px 18px 12px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin-left:240px;
+    background:rgba(0,0,0,.68);
+    border-bottom:1px solid var(--borderOnDark);
+    backdrop-filter: blur(10px);
+  }
+
+  main{
+    padding:16px 18px 22px;
+    max-width:1200px;
+    margin:0 auto;
+    margin-left:240px;
+  }
+
+  .hamburgerBtn{
+    display:none;
+    border:1px solid var(--borderOnDark);
+    background:rgba(255,255,255,.08);
+    color:var(--textOnDark);
+    padding:10px 12px;
+    border-radius:14px;
+    font-weight:900;
+    line-height:1;
+  }
+
+  @media (max-width: 820px){
+    
+    header{margin-left:0; padding:14px 14px 10px;}
+    main{margin-left:0; padding:14px 14px 20px; width:100%;}
+    .hamburgerBtn{display:inline-flex; align-items:center; justify-content:center;}
+    .sideNav{
+      width:82vw; max-width:340px;
+      transform: translateX(-105%);
+      transition: transform .22s ease;
+      background:rgba(0,0,0,.86);
+    }
+    .sideNav.open{ transform: translateX(0); }
+  }
+
+  .brand{display:flex; align-items:center; gap:12px; min-width:0;}
+  .brand h1{margin:0; font-size:16px; letter-spacing:.2px; color:var(--textOnDark)}
+  .brand .sub{color:var(--mutedOnDark); font-size:12px; margin-top:2px}
+
+  .pill{
+    font-size:12px;
+    color:var(--textOnDark);
+    background:rgba(255,255,255,.10);
+    padding:8px 10px;
+    border-radius:999px;
+    font-weight:800;
+    border:1px solid var(--borderOnDark);
+    white-space:nowrap;
+  }
+
+  .grid{display:grid; grid-template-columns: 1.35fr .65fr; gap:14px;}
+  @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:14px;
+    box-shadow:var(--shadow);
+  }
+
+  .sectionTitle{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 12px;
+    border-radius:16px;
+    background:linear-gradient(180deg, #111114, #0b0b0c);
+    border:1px solid rgba(255,255,255,.08);
+    margin:12px 0 12px;
+    color:var(--textOnDark);
+    box-shadow:var(--shadowSoft);
+  }
+  .sectionTitle h2{margin:0; font-size:13px; letter-spacing:.2px; color:var(--textOnDark);}
+
+  .row{
+    display:grid;
+    grid-template-columns: 260px 1fr;
+    gap:10px;
+    padding:10px 8px;
+    border-bottom:1px dashed rgba(17,24,39,.12);
+    align-items:center;
+  }
+  @media (max-width: 680px){ .row{grid-template-columns:1fr} }
+
+  label{color:var(--text); font-size:12px; font-weight:900;}
+
+  input, select, textarea{max-width:100%; box-sizing:border-box;
+    max-width:100%;
+    box-sizing:border-box;
+    width:100%;
+    padding:11px 12px;
+    border-radius:14px;
+    border:1px solid rgba(17,24,39,.14);
+    background:#fff;
+    color:var(--text);
+    outline:none;
+    transition: box-shadow .15s ease, border-color .15s ease;
+  }
+  select{padding-right:38px; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;}
+
+  input:focus, select:focus, textarea:focus{
+    border-color:rgba(0,0,0,.40);
+    box-shadow:0 0 0 4px var(--ring);
+  }
+
+  .actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+
+  button{
+    border:1px solid rgba(17,24,39,.14);
+    background:#fff;
+    color:var(--text);
+    padding:11px 12px;
+    border-radius:14px;
+    font-weight:900;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    transition: transform .06s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  button:hover{box-shadow:0 12px 22px rgba(0,0,0,.12);}
+  button:active{transform: translateY(1px);}
+  button.primary{
+    background:linear-gradient(180deg, #111827, #000000);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.10);
+  }
+  button.danger{
+    background:linear-gradient(180deg, #b91c1c, #7f1d1d);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.10);
+  }
+  button:disabled{opacity:.55; cursor:not-allowed; box-shadow:none;}
+
+  .hint{color:var(--muted); font-size:12px; line-height:1.35}
+
+  .warn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 12px; border-radius:14px;
+    border:1px solid rgba(153,27,27,.28);
+    background:rgba(153,27,27,.08);
+    color:#7f1d1d; font-size:12px; margin-top:10px;
+    font-weight:900;
+   flex-wrap:wrap; }
+  .ok{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 12px; border-radius:14px;
+    border:1px solid rgba(22,101,52,.28);
+    background:rgba(22,101,52,.08);
+    color:#14532d; font-size:12px; margin-top:10px;
+    font-weight:900;
+   flex-wrap:wrap; }
+
+  .chip{
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:999px;
+    background:rgba(17,24,39,.06);
+    border:1px solid rgba(17,24,39,.12);
+    color:var(--text);
+    white-space:nowrap;
+    font-weight:900;
+  }
+  .chip.good{background:rgba(22,101,52,.10); border-color:rgba(22,101,52,.18); color:var(--good);}
+  .chip.bad{background:rgba(153,27,27,.10); border-color:rgba(153,27,27,.18); color:var(--bad);}
+  .chip.warn{background:rgba(180,83,9,.12); border-color:rgba(180,83,9,.20); color:#92400e;}
+  .reqMark{color:var(--bad); font-weight:900;}
+  .reqChip{background:rgba(153,27,27,.10); border-color:rgba(153,27,27,.22); color:var(--bad); font-weight:900;}
+
+  /* Checklist */
+  .checkGrid{display:grid; gap:12px; grid-template-columns: repeat(2, minmax(0,1fr));}
+  @media (max-width: 900px){ .checkGrid{grid-template-columns:1fr;} }
+  @media (max-width: 980px){ .checkGrid{grid-template-columns:1fr;} }
+  @media (max-width: 980px){ .split2{display:grid; gap:10px; grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  @media (max-width: 900px){ .split2{grid-template-columns:1fr;} } }
+  @media (max-width: 560px){ .checkGrid{grid-template-columns:1fr;} }
+
+  .checkItem{
+    border:1px solid rgba(17,24,39,.10);
+    border-radius:16px;
+    padding:12px 12px;
+    background:#fff;
+    box-shadow:0 10px 22px rgba(0,0,0,.08);
+  }
+  .checkHead{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
+  .checkTitle{font-weight:950; font-size:13px; margin:0;}
+  .checkMeta{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .checkSub{margin:6px 0 0; font-size:12px; color:var(--muted); line-height:1.35;}
+  .checkControls{margin-top:10px; display:grid; gap:10px;}
+  .split2{display:grid; gap:10px; grid-template-columns: minmax(0,1fr) minmax(0,1fr);}
+  @media (max-width: 900px){ .split2{grid-template-columns:1fr;} }
+  @media (max-width: 560px){ .split2{grid-template-columns:1fr;} }
+
+  .sectionGroup{margin-top:12px;}
+  .groupHdr{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 12px;
+    border-radius:16px;
+    background:linear-gradient(180deg, #111827, #000000);
+    border:1px solid rgba(0,0,0,.10);
+    box-shadow:0 10px 22px rgba(0,0,0,.12);
+    font-weight:950; font-size:13px;
+    color:var(--textOnDark);
+  }
+  .groupHdr .chip{background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.14); color:var(--textOnDark);}
+  .groupHdr .chip.good{background:rgba(22,101,52,.18); border-color:rgba(22,101,52,.22); color:#dcfce7;}
+  .groupHdr .chip.bad{background:rgba(153,27,27,.18); border-color:rgba(153,27,27,.22); color:#fee2e2;}
+
+  
+  .checkHead, .checkMeta, .groupHdr{min-width:0;}
+  .checkTitle{min-width:0; word-break:break-word;}
+  .checkSub{word-break:break-word;}
+  .chip{max-width:100%; overflow:hidden; text-overflow:ellipsis;}
+  select{max-width:100%;}
+
+  /* Anti-clipping safety (mobile) */
+  *, *::before, *::after { min-width: 0; }
+  main, section, .grid, .card, .checkGrid, .checkItem, .groupHdr { max-width: 100%; }
+  .checkItem, .card { width: 100%; }
+  .checkMeta, .chip, label, p, h1, h2, h3, input, select, textarea { overflow-wrap:anywhere; word-break:break-word; }
+  .chip{white-space:normal;}
+
+  /* Mobile: make Harmonic Checklist flow like other tabs (no 2-col grid clipping) */
+  @media (max-width: 900px){
+    #pageChecklist .grid{display:block !important;}
+    #pageChecklist .rightCol{display:none !important;}
+    #pageChecklist .card{margin-bottom:14px;}
+  }
+
+  /* v47 Mobile checklist: stack fields + keep chips visible + wrap gate banner */
+  @media (max-width: 900px){
+    .checkControls .split2{display:block !important;}
+    .checkControls .split2 > div{width:100% !important;}
+    .checkControls label{display:block;}
+
+    /* keep status chips visible */
+    .checkItem{max-width:100% !important; overflow:visible !important;}
+    .checkHead{min-width:0;}
+    .checkMeta{flex-wrap:wrap !important;}
+    .chip{white-space:normal !important;}
+
+    /* Gate banner must wrap vertically */
+    .warn, .ok{
+      display:block !important;
+      width:100% !important;
+      white-space:normal !important;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+    }
+  }
+    .checkControls .split2 > div{width:100% !important;}
+    .checkControls label{display:block;}
+    .checkItem{max-width:100% !important; overflow:hidden;}
+    .warn{white-space:normal !important; flex-wrap:wrap !important; word-break:break-word; overflow-wrap:anywhere;}
+    .ok{white-space:normal !important; flex-wrap:wrap !important; word-break:break-word; overflow-wrap:anywhere;}
+  }
+
+  @media print{
+    body{background:#fff; color:#000}
+    header, .rightCol, .actions, .hint, button, .warn, .ok, .sideNav, .navOverlay, .hamburgerBtn {display:none !important}
+    .card{box-shadow:none; border:1px solid #ddd; background:#fff}
+    .sectionTitle{background:#000; color:#fff; box-shadow:none;}
+    .row{border-bottom:1px solid #eee}
+  }
+
+  /* Force backdrop (last rule wins) */
+  body{
+    background:
+      linear-gradient(rgba(11,11,12,.88), rgba(11,11,12,.88)),
+      url("./backdrop.jpg") center / cover no-repeat fixed !important;
+  }
+
+
+
+/* --- Fit dropdowns to their content (Routing + Harmonic Checklists) --- */
+#pageRouting select,
+#tabChecklist select{
+  width: -moz-fit-content;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 120px; /* keeps tiny selects usable */
+}
+
+/* If a select is inside a full-width row, keep it from stretching */
+#pageRouting .grid select,
+#tabChecklist .grid select{
+  justify-self:start;
+}
+
+
+/* --- Collapsible sections (Routing + other future tabs) --- */
+.collapsibleHeader{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.collapseBtn{
+  width:auto;
+  padding:8px 10px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.10);
+  color:var(--text);
+  font-weight:900;
+}
+.collapseBtn:active{ transform:scale(0.98); }
+.card.collapsible.is-collapsed .collapsibleBody{ display:none; }
+.card.collapsible.is-collapsed .collapseBtn{ opacity:0.9; }
+.divider{
+  height:1px;
+  background:rgba(255,255,255,0.10);
+  margin:12px 0;
+}
+
+
+/* --- Routing: make collapsible toggles look like Checklist controls --- */
+#pageRouting .collapsibleHeader .collapseBtn.chip{
+  padding:6px 10px;
+  font-size:12px;
+  line-height:1;
+}
+#pageRouting .collapsibleHeader{
+  padding-bottom:6px;
+}
+
+/* --- Routing mobile table layout fix (Routing Detail + Parts Detail) --- */
+@media (max-width: 520px){
+  #pageRouting .tableWrap{ overflow: visible; }
+  #pageRouting table.table{ width:100%; border-collapse: separate; border-spacing:0; }
+  #pageRouting table.table thead{ display:none; }
+  #pageRouting table.table tbody{ display:block; }
+  #pageRouting table.table tr{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:10px 12px;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;
+    background: rgba(255,255,255,.03);
+  }
+  #pageRouting table.table td{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:0 !important;
+    border:none !important;
+    min-width:0;
+  }
+  #pageRouting table.table td::before{
+    content: attr(data-label);
+    font-size: 12px;
+    color: var(--muted, #a7a7a7);
+    letter-spacing:.2px;
+  }
+  #pageRouting table.table td.span2{ grid-column: 1 / -1; }
+  #pageRouting table.table td input,
+  #pageRouting table.table td select,
+  #pageRouting table.table td textarea{
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+/* --- Routing: emphasize key labels --- */
+#pageRouting .routing-detail .op-name{
+  font-weight: 800;
+  color: #000;
+}
+#pageRouting .parts-detail .component-name{
+  font-weight: 800;
+  color: #000;
+}
+
+
+/* --- Page transitions (polish) --- */
+main > section.page{
+  display:none;
+  opacity:0;
+  transform: translateY(10px);
+  transition: opacity .16s ease, transform .16s ease;
+  will-change: opacity, transform;
+}
+main > section.page.active{
+  display:block;
+}
+main > section.page.active.shown{
+  opacity:1;
+  transform: translateY(0);
+}
+
+/* --- Details card (QR section) --- */
+.detailsCard{
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:16px;
+  background:rgba(255,255,255,.03);
+  box-shadow:0 10px 22px rgba(0,0,0,.10);
+  margin-top:12px;
+}
+.detailsSummary{
+  list-style:none;
+  cursor:pointer;
+  padding:12px 12px;
+  font-weight:950;
+  color:var(--textOnDark);
+  background:linear-gradient(180deg, #111827, #000000);
+  border-radius:16px;
+  user-select:none;
+}
+.detailsSummary::-webkit-details-marker{ display:none; }
+.detailsSummary:after{
+  content:"▾";
+  float:right;
+  opacity:.85;
+}
+details[open] > .detailsSummary:after{ content:"▴"; }
+.detailsBody{ padding:12px 12px 14px; }
+
+/* --- QC: make section headers tappable --- */
+#pageQC .collapsibleHeader{cursor:pointer;}
+#pageQC .collapseBtn{cursor:pointer;}
+
+/* --- Collapsible animation (Routing cards) --- */
+#pageRouting .card.collapsible .collapsibleBody{
+  overflow:hidden;
+  max-height: 2000px;
+  opacity: 1;
+  transition: max-height .22s ease, opacity .18s ease;
+}
+#pageRouting .card.collapsible.is-collapsed .collapsibleBody{
+  max-height: 0;
+  opacity: 0;
+}
+
+/* --- Button micro feedback (polish) --- */
+button:active{
+  transform: translateY(1px) scale(0.99);
+}
+
+
+/* --- QC + Routing: full-width black headers like Harmonic --- */
+#pageQC .collapsibleHeader,
+#pageRouting .collapsibleHeader{
+  padding:12px 12px;
+  border-radius:16px;
+  background:linear-gradient(180deg, #111827, #000000);
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow: var(--shadowSoft);
+}
+#pageQC .collapsibleHeader .sectionTitle,
+#pageRouting .collapsibleHeader .sectionTitle{
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  padding:0 !important;
+  margin:0 !important;
+}
+#pageQC .collapsibleHeader h2,
+#pageRouting .collapsibleHeader h2{
+  color:var(--textOnDark) !important;
+}
+#pageQC .collapsibleHeader .collapseBtn,
+#pageRouting .collapsibleHeader .collapseBtn{
+  background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.14);
+  color:var(--textOnDark);
+}
+
+
+/* --- Camera button icon + photo grid --- */
+.cameraBtn{display:inline-flex;align-items:center;gap:10px;}
+.cameraBtn img{width:34px;height:34px;border-radius:50%;}
+.photoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;margin-top:10px;}
+.photoGrid .ph{display:flex;flex-direction:column;gap:6px;}
+.photoGrid .ph img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;border:1px solid rgba(17,24,39,.14);}
+
+
+
+/* --- Metal Inventory chat --- */
+.miChat{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.miBubble{max-width:820px;padding:10px 12px;border-radius:16px;border:1px solid rgba(17,24,39,.10);box-shadow:0 10px 22px rgba(0,0,0,.08);}
+.miBubble.sys{background:#fff;}
+.miBubble.user{background:#f4f5f7;margin-left:auto;}
+.miBubble small{display:block;color:var(--muted);font-weight:800;margin-top:6px;}
+.miEntryRow{display:grid;grid-template-columns: 1fr auto;gap:10px;align-items:start;}
+.miEntryRow .meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+.miEntryRow .meta button{padding:8px 10px;border-radius:12px;}
+
+/* --- Metal Inventory chat + entries --- */
+.miChat{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.miBubble{max-width:820px;padding:10px 12px;border-radius:16px;border:1px solid rgba(17,24,39,.10);box-shadow:0 10px 22px rgba(0,0,0,.08);}
+.miBubble.sys{background:#fff;}
+.miBubble.user{background:#f4f5f7;margin-left:auto;}
+.miBubble small{display:block;color:var(--muted);font-weight:800;margin-top:6px;}
+.miEntry{
+  border:1px solid rgba(17,24,39,.10);
+  border-radius:16px;
+  padding:12px 12px;
+  background:#fff;
+  box-shadow:0 10px 22px rgba(0,0,0,.08);
+}
+.miEntryTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;}
+.miEntryTop .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+.miEntryGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;}
+@media (max-width: 900px){ .miEntryGrid{grid-template-columns:1fr;} }
+
+/* ===== Engineering Output: darker timer/dashboard text ===== */
+#pageEngineeringOutput .job-title,
+#pageEngineeringOutput .job-meta{
+  color: #111827;
+}
+#pageEngineeringOutput .pill{
+  color: #374151;
+  background: rgba(17,24,39,.06);
+  border: 1px solid rgba(17,24,39,.18);
+  font-weight: 900;
+}
+#pageEngineeringOutput .pill.active{
+  color: #065f46;
+  border-color: rgba(6,95,70,.35);
+  background: rgba(6,95,70,.08);
+}
+#pageEngineeringOutput .pill.paused{
+  color: #92400e;
+  border-color: rgba(146,64,14,.35);
+  background: rgba(146,64,14,.10);
+}
+</style>
+
+<style>
+  .list { display:flex; flex-direction:column; gap:8px; }
+  .job-card { border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px; background: rgba(255,255,255,0.04); }
+  .job-row { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .job-main { display:flex; flex-direction:column; gap:2px; min-width:260px; }
+  .job-title { font-weight:600; }
+  .job-meta { font-size:12px; opacity:0.85; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid rgba(255,255,255,0.18); }
+  .pill.active { border-color: rgba(0,200,120,0.7); }
+  .pill.paused { border-color: rgba(255,180,0,0.9); }
+  .tabs .tab { border:1px solid rgba(255,255,255,0.14); padding:6px 10px; border-radius:999px; background: rgba(255,255,255,0.03); cursor:pointer; user-select:none; }
+  .tabs .tab.active { outline:2px solid rgba(255,255,255,0.25); }
+  .modal-backdrop { position:fixed; inset:0; background: rgba(0,0,0,0.55); z-index:9998; }
+  .modal { position:fixed; top:50%; left:50%; transform: translate(-50%,-50%); width:min(760px, 92vw); max-height: 85vh; overflow:auto; background: #0b0b0c; border:1px solid rgba(255,255,255,0.18); border-radius:14px; padding:14px; z-index:9999; }
+  .modal-header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .drawer { position:fixed; top:0; right:0; height:100vh; width:min(520px, 92vw); background:#0b0b0c; border-left:1px solid rgba(255,255,255,0.18); padding:14px; z-index:9999; overflow:auto; }
+  .drawer-header { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+</style>
+</head>
+
+<body>
+<div class="sideNav" id="sideNav">
+<div class="navTitle">Navigation</div>
+<div class="navBtns">
+<button class="primary" id="navHome" title="Home">🏠 Home</button>
+<button id="navGuide" title="Refrigeration Guide">🧊 Refrigeration Guide</button>
+<button id="navLabels" title="Labels">🏷️ Labels</button>
+<button id="navRouting" title="Routing">🧭 Routing</button>
+<button id="navChecklist" title="Harmonic Checklists">✅ Harmonic Checklists</button>
+<button id="navQC" title="Quality Control">🧪 Quality Control</button>
+<button id="navEngineeringOutput" title="Engineering Output">🛠️ Engineering Output</button>
+<button id="navMetalInventory" title="Metal Inventory">🧱 Metal Inventory</button>
+<button class="primary" id="adminToggle" title="Admin Mode">🔒 Admin</button>
+</div>
+</div>
+<div class="navOverlay" id="navOverlay"></div>
+<header>
+<button aria-label="Menu" class="hamburgerBtn" id="hamburgerBtn">☰</button>
+<div class="brand">
+<div>
+<h1>Emjac Mini App</h1>
+<div class="sub" id="pageSubtitle">Home</div>
+</div>
+</div>
+<div class="pill">Generate Guide → Print</div>
+</header>
+<main>
+<section id="pageHome" style="display:block;">
+<div class="card" style="max-width:1100px; margin:0 auto;">
+<div class="sectionTitle"><h2>Home</h2><span class="chip">v10</span></div>
+<div class="row" style="border-bottom:none; grid-template-columns:1fr;">
+<div>
+<div style="display:flex; flex-direction:column; gap:12px;">
+<img alt="Emjac" onerror="this.onerror=null;this.src=\'/emjac-logo.png\';" src="./emjac-logo.png" style="max-width:260px; width:100%; height:auto;"/>
+<div class="valuesList">
+<div class="valueItem"><span class="initial">E</span>thical</div>
+<div class="valueItem"><span class="initial">M</span>otivated</div>
+<div class="valueItem"><span class="initial">J</span>ust</div>
+<div class="valueItem"><span class="initial">A</span>ccountable</div>
+<div class="valueItem"><span class="initial">C</span>ommitted</div>
+</div>
+<div class="hint">Use the navigation to open the Refrigeration Guide, Labels, Routing, or Harmonic Checklists.</div>
+</div>
+</div>
+</div>
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+<button class="primary" id="homeGoGuide">Open Refrigeration Guide</button>
+<button id="homeGoLabels">Open Labels</button>
+<button id="homeGoRouting">Open Routing</button>
+<button id="homeGoChecklist">Open Harmonic Checklists</button>
+<button id="homeGoQC">Open Quality Control</button>
+
+<button id="homeGoMetalInventory">Open Metal Inventory</button>
+</div>
+</div>
+</section>
+<!-- GUIDE (kept as-is from baseline; master-list editor still trimmed) -->
+<section id="pageGuide" style="display:none;">
+<div class="grid">
+<div class="card">
+<div class="sectionTitle"><h2>Refrigeration Guide</h2><span class="chip" id="statusChip">Ready</span></div>
+<div class="sectionTitle"><h2>Unit Information</h2></div>
+<div class="row"><label>Case Type</label><select id="caseType"></select></div>
+<div class="row"><label>Job Name</label><input id="jobName"/></div>
+<div class="row"><label>Item #</label><input id="itemNumber"/></div>
+<div class="row"><label>Sales Order #</label><input id="salesOrder"/></div>
+<div class="row"><label>Date</label><input id="jobDate" type="date"/></div>
+<div class="sectionTitle"><h2>Refrigeration Specs</h2></div>
+<div class="row"><label>Refrigerant</label><select id="refrigerant"></select></div>
+<div class="row"><label>Suction Line Size</label><select id="suctionSize"></select></div>
+<div class="row"><label>Liquid Line Size</label><select id="liquidSize"></select></div>
+<div class="row"><label>Suction PSI</label><input id="suctionPSI" inputmode="decimal"/></div>
+<div class="row"><label>Liquid PSI</label><input id="liquidPSI" inputmode="decimal"/></div>
+<div class="sectionTitle"><h2>Components</h2></div>
+<div class="row"><label>Condensing Unit</label><select id="compressor"></select></div>
+<div class="row"><label>Condensing Unit Serial #</label><input id="condensingSerial"/></div>
+<div class="row"><label>Evaporator Model</label><select id="evap"></select></div>
+<div class="row"><label>Condensate Evaporator</label><select id="condensateEvap"></select></div>
+<div class="row"><label>Solenoid Model</label><select id="solenoid"></select></div>
+<div class="row"><label>Expansion Valve Model</label><select id="expansion"></select></div>
+<div class="row"><label>Fan Model</label><select id="fan"></select></div>
+<div class="row"><label>Qty of Fans</label><input id="fanQty" inputmode="numeric"/></div>
+<div class="row"><label>Thermostat</label><select id="thermostat"></select></div>
+<div class="row"><label>Defrost Control</label><select id="defrostControl"></select></div>
+<div class="row"><label>Defrost Cycle</label><select id="defrostCycle"></select></div>
+<div class="row"><label>Defrost Schedule</label>
+<div style="display:grid; grid-template-columns:1fr auto 1fr auto; gap:6px; align-items:center;">
+<input id="defrostMinutes" min="1" placeholder="Minutes" type="number"/>
+<span style="font-weight:700;">minutes every</span>
+<input id="defrostHours" min="1" placeholder="Hours" type="number"/>
+<span style="font-weight:700;">hours</span>
+</div>
+</div>
+<div class="sectionTitle"><h2>Operating Temps</h2></div>
+<div class="row"><label>TD (°F)</label><select id="td"></select></div>
+<div class="row"><label>Unit Temp (°F)</label><input id="unitTemp" inputmode="decimal"/></div>
+<div class="row"><label>Coil Temp (°F)</label><input id="coilTemp" readonly=""/></div>
+<div class="row"><label>Ambient Min (°F)</label><input id="ambMin" inputmode="decimal"/></div>
+<div class="row"><label>Ambient Max (°F)</label><input id="ambMax" inputmode="decimal"/></div>
+<div class="actions">
+<button class="primary" id="applyDefaults">Apply Case Defaults</button>
+<button id="saveDraft">Save Draft</button>
+<button id="sendEmail">Send Email</button>
+<button id="printPdf">Generate Equipment Guide</button>
+<button class="danger" id="resetAll">Reset</button>
+</div>
+<details class="detailsCard" id="rgQrDetails">
+<summary class="detailsSummary">Digital PDF Access (QR)</summary>
+<div class="detailsBody">
+<div class="sectionTitle"><h2>Digital PDF QR (Google Drive)</h2></div>
+<div class="row" style="grid-template-columns:1fr;">
+<div class="hint">Generate your Equipment Guide, upload it to Google Drive, paste the share link here, then print a QR code anyone can scan to view the digital PDF.</div>
+</div>
+<div class="row"><label>Google Drive Share Link</label><input id="rgDriveLink" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" type="url"/></div>
+<div class="actions" style="justify-content:flex-start;">
+<button id="rgMakeQrBtn" type="button">Generate QR</button>
+<button disabled="" id="rgPrintQrBtn" type="button">Print QR</button>
+<button id="rgCopyQrLinkBtn" type="button">Copy Link</button>
+</div>
+<div class="row" id="rgQrWrap" style="grid-template-columns:1fr; display:none;">
+<div class="card" style="text-align:center;">
+<img alt="QR Code" id="rgQrImg" style="width:220px; height:220px;"/>
+<div class="hint" id="rgQrStatus" style="margin-top:8px; word-break:break-all;"></div>
+</div>
+</div>
+</div>
+</details>
+<div class="warn" id="warnBox" style="display:none;"></div>
+</div>
+<div class="card rightCol">
+<div class="sectionTitle"><h2>Master Lists (Admin)</h2></div>
+<div class="hint">Admin-only. Add/remove master list items.</div>
+<div id="lists"></div>
+</div>
+</div>
+</section>
+<!-- LABELS (same behavior as v9) -->
+<section id="pageLabels" style="display:none;">
+<div class="card" style="max-width:1100px; margin:0 auto;">
+<div class="sectionTitle"><h2>Labels</h2><span class="chip" id="labelsStatus">Ready</span></div>
+<div class="row"><label>Template</label><select id="labelTemplate"></select></div>
+<div class="row"><label>Quantity</label><input id="labelQty" max="200" min="1" type="number" value="1"/></div>
+<div class="row" style="grid-template-columns:1fr;"><div class="hint">Pick a template, set quantity, fill fields for each label, then Print Labels.</div></div>
+<div id="labelsEditor" style="display:grid; gap:12px; margin-top:12px;"></div>
+<div class="actions">
+<button class="primary" id="labelsBuild">Build Labels</button>
+<button id="labelsPrint">Print Labels</button>
+</div>
+<div class="warn" id="labelsWarn" style="display:none;"></div>
+</div>
+</section>
+<!-- HARMONIC CHECKLISTS -->
+<section id="pageRouting" style="display:none;">
+<div class="sectionTitle">Routing</div>
+<div class="card">
+<div class="row" style="grid-template-columns:1fr;">
+<div>
+<div class="hint">This tab mirrors your Harmonic Wine Routing Excel: Job Summary + Routing Detail + Refrigeration + Shipping.</div>
+</div>
+</div>
+<div class="row">
+<div>
+<label class="label">Saved Work Orders</label>
+<select id="rt_savedWorkOrders"></select>
+</div>
+<div class="actions" style="justify-content:flex-end;">
+<button class="primary" id="rt_new" type="button">＋ New</button>
+<button id="rt_load" type="button">Load</button>
+<button class="primary" id="rt_save" type="button">Save</button>
+</div>
+</div>
+</div>
+<div class="row" style="grid-template-columns:1fr;">
+<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+<span class="chip" id="rtCollapseState">All Expanded</span>
+<button id="rtExpandAll" type="button">Expand All</button>
+<button id="rtCollapseAll" type="button">Collapse All</button>
+</div>
+</div>
+<div class="card collapsible" data-collapse-key="routing_jobSummary">
+<div class="collapsibleHeader">
+<div class="sectionTitle" style="margin:0;"><h2>Job Summary</h2></div>
+<button aria-expanded="true" aria-label="Collapse section" class="collapseBtn chip" type="button">▾</button>
+</div>
+<div class="collapsibleBody">
+<div class="row">
+<div>
+<label class="label">Job Name</label>
+<input id="rt_jobName" placeholder="e.g., Harmonic Wine Display – Store #..." type="text"/>
+</div>
+<div>
+<label class="label">Type of Wine Product</label>
+<select id="rt_productType"></select>
+</div>
+</div>
+<div class="row">
+<div>
+<label class="label">Work Order #</label>
+<input id="rt_workOrder" inputmode="numeric" placeholder="WO..." type="text"/>
+</div>
+<div>
+<label class="label">Finish</label>
+<select id="rt_finish"></select>
+</div>
+</div>
+<div class="row">
+<div>
+<label class="label">Due Date (MM-DD-YYYY)</label>
+<input id="rt_dueDate" type="date"/>
+</div>
+<div>
+<label class="label">Paint Color Approved?</label>
+<select id="rt_paintApproved"></select>
+</div>
+</div>
+<div class="row">
+<div>
+<label class="label">Paint Color</label>
+<input id="rt_paintColor" placeholder="If applicable..." type="text"/>
+</div>
+<div></div>
+</div>
+<div class="divider"></div>
+<div class="row">
+<div>
+<label class="label">Refrigeration System</label>
+<select id="rt_refrigSystem"></select>
+</div>
+<div>
+<label class="label">Refrigeration Parts Ordered?</label>
+<select id="rt_refrigPartsOrdered"></select>
+</div>
+</div>
+<div class="row">
+<div>
+<label class="label">Refrigeration ETA</label>
+<input id="rt_refrigEta" type="date"/>
+</div>
+<div>
+<label class="label">Glass Ordered?</label>
+<select id="rt_glassOrdered"></select>
+</div>
+</div>
+<div class="row">
+<div>
+<label class="label">Glass ETA</label>
+<input id="rt_glassEta" type="date"/>
+</div>
+<div>
+<label class="label">Lights Needed?</label>
+<select id="rt_lightsNeeded"></select>
+</div>
+</div>
+<div class="row">
+<div>
+<label class="label">Lights Installed By</label>
+<select id="rt_lightsInstalledBy"></select>
+</div>
+<div>
+<label class="label">Type of Lights Ordered</label>
+<input id="rt_lightsType" placeholder="Model / description..." type="text"/>
+</div>
+</div>
+<div class="row">
+<div>
+<label class="label">Lighting ETA</label>
+<input id="rt_lightingEta" type="date"/>
+</div>
+<div></div>
+</div>
+</div>
+</div>
+<div class="card collapsible" data-collapse-key="routing_routing_detail">
+<div class="collapsibleHeader">
+<div class="sectionTitle" style="margin:0;"><h2>Routing Detail</h2></div>
+<button aria-expanded="true" aria-label="Collapse section" class="collapseBtn chip" type="button">▾</button>
+</div>
+<div class="collapsibleBody">
+<div class="hint">ETC dates + completion status for each operation.</div>
+<div class="tableWrap">
+<table class="table" id="rt_routingTable">
+<thead>
+<tr>
+<th>Operation</th>
+<th style="width:90px;">Dept</th>
+<th style="width:170px;">ETC</th>
+<th style="width:170px;">Completed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="card collapsible" data-collapse-key="routing_refrigeration_parts_detail_self_contained">
+<div class="collapsibleHeader">
+<div class="sectionTitle" style="margin:0;"><h2>Refrigeration – Parts Detail (Self-Contained)</h2></div>
+<button aria-expanded="true" aria-label="Collapse section" class="collapseBtn chip" type="button">▾</button>
+</div>
+<div class="collapsibleBody">
+<div class="hint">Fill only what applies to the job. Mirrors your Excel component list.</div>
+<div class="tableWrap">
+<table class="table" id="rt_refrigPartsTable">
+<thead>
+<tr>
+<th>Component</th>
+<th style="width:180px;">Model</th>
+<th style="width:90px;">Qty</th>
+<th style="width:160px;">Ordered?</th>
+<th style="width:140px;">PO #</th>
+<th style="width:160px;">Vendor</th>
+<th style="width:170px;">ETA</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="card collapsible" data-collapse-key="routing_shipping_summary">
+<div class="collapsibleHeader">
+<div class="sectionTitle" style="margin:0;"><h2>Shipping (Summary)</h2></div>
+<button aria-expanded="true" aria-label="Collapse section" class="collapseBtn chip" type="button">▾</button>
+</div>
+<div class="collapsibleBody">
+<div class="row" style="grid-template-columns:1fr;">
+<div>
+<label class="label">Special Instructions</label>
+<textarea id="rt_shipInstructions" placeholder="Anything the team must know..." rows="2"></textarea>
+</div>
+</div>
+<div class="row">
+<div>
+<label class="label">Ship In How Many Pieces?</label>
+<input id="rt_shipPieces" inputmode="numeric" min="1" step="1" type="number"/>
+</div>
+<div>
+<label class="label">Fully Crated?</label>
+<select id="rt_fullyCrated"></select>
+</div>
+</div>
+<div class="row" style="grid-template-columns:1fr;">
+<div>
+<label class="label">Jobsite Restrictions</label>
+<textarea id="rt_jobsiteRestrictions" rows="2"></textarea>
+</div>
+</div>
+<div class="row" style="grid-template-columns:1fr;">
+<div>
+<label class="label">Pallet Size Restrictions</label>
+<textarea id="rt_palletRestrictions" rows="2"></textarea>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="pageChecklist" style="display:none;">
+<div class="grid">
+<div class="card">
+<div class="sectionTitle">
+<h2>Harmonic Checklists</h2>
+<span class="chip bad" id="hcOverallChip">Shipping Gate: Not Ready</span>
+</div>
+<div class="sectionTitle"><h2>Job Identification</h2></div>
+<div class="row"><label>Checklist Type</label><select id="hcTemplate"></select></div>
+<div class="row"><label>Job Name</label><input id="hcJobName" placeholder="e.g., Chima Wine Room"/></div>
+<div class="row"><label>Item #</label><input id="hcItemNumber" placeholder="Customer Item #"/></div>
+<div class="row"><label>Sales Order #</label><input id="hcSalesOrder" placeholder="Sales order / SO"/></div>
+<div class="row"><label>Ship Date</label><input id="hcShipDate" type="date"/></div>
+<div class="sectionTitle"><h2>Job Photos</h2></div>
+<div class="row" style="grid-template-columns:1fr;">
+<div>
+<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+<button class="cameraBtn" id="hcJobAddPhoto" type="button"><img alt="Camera" src="/camera-button.png"/>Add Photo</button>
+<button class="danger" id="hcJobClearPhotos" type="button">Remove All</button>
+<span class="hint">Stored offline on this device.</span>
+</div>
+<input accept="image/*" capture="environment" id="hcJobPhotoInput" multiple="" style="display:none;" type="file"/>
+<div class="photoGrid" id="hcJobPhotoGrid"></div>
+</div>
+</div>
+<div class="sectionTitle"><h2>Gate Status</h2></div>
+<div class="row" style="grid-template-columns:1fr;">
+<div class="hint">
+              Shipping requires <strong>Staging</strong> AND <strong>Quality Control</strong> to be complete for the same job.
+              
+            </div>
+</div>
+<div class="warn" id="hcMsgBad" style="display:none;"></div>
+<div class="ok" id="hcMsgOk" style="display:none;"></div>
+<div class="actions">
+<button class="primary" id="hcLoad">Load / New</button>
+<button id="hcSave">Save</button>
+<button class="primary" disabled="" id="hcComplete">Mark This Checklist Complete</button>
+<button id="hcPrintChecklistPass">Print This PASS</button>
+<button class="primary" disabled="" id="hcPrintShippingPass">Print Shipping PASS (Staging + QC)</button>
+<button class="danger" id="hcClear">Clear This Checklist</button>
+</div>
+<div class="sectionTitle"><h2>Checklist Items</h2><span class="chip" id="hcProgressChip">0/0</span></div>
+<div class="row" style="grid-template-columns:1fr;">
+<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+<span class="chip" id="hcCollapseState">All Expanded</span>
+<button id="hcExpandAll">Expand All</button>
+<button id="hcCollapseAll">Collapse All</button>
+</div>
+</div>
+<div id="hcItems"></div>
+</div>
+<div class="card rightCol" id="hcAdminCol">
+<div class="sectionTitle"><h2>Templates (Admin)</h2></div>
+<div class="hint">Admin-only. Add/remove items, set required rules, and control Not Required behavior.</div>
+<div class="sectionTitle"><h2>Template Builder</h2></div>
+<div class="row"><label>Editing Template</label><select id="hcAdminTemplate"></select></div>
+<div class="row"><label>New Item Name</label><input id="hcNewItemName" placeholder="e.g., Door glass installed"/></div>
+<div class="row"><label>Section</label>
+<select id="hcNewItemSection">
+<option>Refrigeration</option>
+<option>Glass &amp; Doors</option>
+<option>Wine Racks</option>
+<option>Hardware</option>
+<option>Structure / Finish</option>
+<option>Packaging</option>
+<option>Quality Control</option>
+<option>Documentation</option>
+</select>
+</div>
+<div class="row"><label>Required?</label>
+<select id="hcNewItemReq">
+<option value="1">Required</option>
+<option value="0">Optional</option>
+</select>
+</div>
+<div class="row"><label>Require Qty?</label>
+<select id="hcNewItemQtyReq">
+<option value="0">No</option>
+<option value="1">Yes</option>
+</select>
+</div>
+<div class="row"><label>Require Vendor/Model?</label>
+<select id="hcNewItemVendorReq">
+<option value="0">No</option>
+<option value="1">Yes</option>
+</select>
+</div>
+<div class="row"><label>Notes</label><input id="hcNewItemNote" placeholder="Optional helper text"/></div>
+<div class="actions">
+<button class="primary" id="hcAddItem">Add Item</button>
+<button class="danger" id="hcResetTemplates">Reset Templates</button>
+</div>
+<div class="sectionTitle"><h2>Current Items</h2></div>
+<div id="hcAdminItems" style="display:grid; gap:10px;"></div>
+</div>
+</div>
+</section>
+<section id="pageQC" style="display:none;">
+<div class="grid">
+<div class="card">
+<div class="sectionTitle">
+<h2>Quality Control</h2>
+<span class="chip bad" id="qcOverallChip">QC Batch: Not Ready</span>
+</div>
+<div class="sectionTitle"><h2>Job Identification</h2></div>
+<div class="row"><label>QC Form Type</label><select id="qcTemplate"></select></div>
+<div class="row"><label>Job Name</label><input id="qcJobName" placeholder="e.g., Project / Customer"/></div>
+<div class="row"><label>Sales Order #</label><input id="qcSalesOrder" placeholder="SO..."/></div>
+<div class="row"><label>QC Inspector</label><input id="qcInspector" placeholder="Name"/></div>
+<div class="row"><label>Date</label><input id="qcDate" type="date"/></div>
+<div class="sectionTitle"><h2>Job Photos</h2></div>
+<div class="row" style="grid-template-columns:1fr;">
+<div>
+<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+<button class="cameraBtn" id="qcJobAddPhoto" type="button"><img alt="Camera" src="/camera-button.png"/>Add Photo</button>
+<button class="danger" id="qcJobClearPhotos" type="button">Remove All</button>
+<span class="hint">Stored offline on this device.</span>
+</div>
+<input accept="image/*" capture="environment" id="qcJobPhotoInput" multiple="" style="display:none;" type="file"/>
+<div class="photoGrid" id="qcJobPhotoGrid"></div>
+</div>
+</div>
+<div class="sectionTitle"><h2>Items</h2><span class="chip" id="qcCountChip">0 Items</span></div>
+<div class="row">
+<div>
+<label class="label">How many items are on this work order?</label>
+<input id="qcItemCount" inputmode="numeric" max="200" min="1" type="number" value="1"/>
+<div class="hint" style="margin-top:6px;">“Items” = distinct line items on the WO. Each item below has its own Qty field.</div>
+</div>
+<div class="actions" style="justify-content:flex-end;">
+<button class="primary" id="qcBuild" type="button">Build Items</button>
+<button id="qcLoad" type="button">Load / New</button>
+<button class="primary" id="qcSave" type="button">Save</button>
+<button id="qcPrint" type="button">Generate QC Report</button>
+<button class="danger" id="qcClear" type="button">Clear</button>
+</div>
+</div>
+<div class="row" style="grid-template-columns:1fr;">
+<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+<span class="chip" id="qcCollapseState">All Expanded</span>
+<button id="qcExpandAll" type="button">Expand All</button>
+<button id="qcCollapseAll" type="button">Collapse All</button>
+</div>
+</div>
+<div id="qcItems" style="display:grid; gap:12px; margin-top:12px;"></div>
+<div class="warn" id="qcWarn" style="display:none;"></div>
+</div>
+<div class="card rightCol" id="qcRightCol">
+<div class="sectionTitle"><h2>Notes</h2></div>
+<div class="hint">This tab is offline-safe. Data saves locally on this device.</div>
+</div>
+</div>
+</section>
+<!-- ENGINEERING OUTPUT (Excel-based) -->
+<section id="pageEngineeringOutput" class="page" data-page="engineeringOutput" style="display:none;">
+  <div class="card" style="max-width:1100px; margin:0 auto;">
+    <div class="sectionTitle">
+      <h2>Engineering Output</h2>
+      <span class="chip" id="eoStatusChip">Ready</span>
+    </div>
+
+    <div class="row">
+      <label>Import Dept Schedule (Excel)</label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input id="eoFileInput" type="file" accept=".xlsx,.xls" style="max-width:320px;" />
+        <span class="hint">Uses DEPT4HRS / DEPT4HRSf for welding hours.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Assign Unassigned Job</label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <select id="eoUnassignedSelect" style="min-width:340px; max-width:520px;">
+          <option value="">-- Import Excel to load jobs --</option>
+        </select>
+        <select id="eoAssignEngineer" style="min-width:200px;"></select>
+        <button id="eoAssignBtn" type="button" class="primary" disabled>Assign</button>
+      </div>
+    </div>
+
+    
+    <div class="row">
+      <label>Session</label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button id="eoImportBtn" type="button">Import Session</button>
+        <button id="eoExportBtn" type="button">Export Session (Admin)</button>
+        <button id="eoClearBtn" type="button" class="danger">Clear Session (Admin)</button>
+        <input id="eoImportJsonInput" type="file" accept="application/json,.json" style="display:none;" />
+        <span class="hint">Session persists on this device until cleared.</span>
+      </div>
+    </div>
+
+<div class="sectionTitle" style="margin-top:14px;">
+      <h2>Active Dashboard</h2>
+      <span class="chip" id="eoActiveChip">0 Active</span>
+    </div>
+    <div id="eoDashboard" class="list"></div>
+
+    <div class="sectionTitle" style="margin-top:14px;">
+      <h2>Engineer Queues</h2>
+      <span class="chip" id="eoQueueChip">0 Queued</span>
+    </div>
+    <div id="eoQueues"></div>
+
+    <div class="sectionTitle" style="margin-top:14px;">
+      <h2>Completed</h2>
+      <span class="chip" id="eoCompletedChip">0</span>
+    </div>
+    <div id="eoCompleted" class="list"></div>
+  </div>
+</section>
+
+<section id="pageMetalInventory" style="display:none;">
+<div class="grid">
+<div class="card">
+<div class="sectionTitle">
+<h2>Metal Inventory</h2>
+<span class="chip" id="miStatusChip">No Active Session</span>
+</div>
+<div class="sectionTitle"><h2>Session</h2></div>
+<div class="row"><label>Counted By</label><input id="miCountedBy" placeholder="Name"/></div>
+<div class="row"><label>Session Name</label><input id="miSessionName" placeholder="Metal Inventory - ..."/></div>
+<div class="actions">
+<button class="primary" id="miStartResume" type="button">Start / Resume Session</button>
+<button id="miPause" type="button">Pause Session</button>
+<button class="danger" id="miNewSession" type="button">New Session (Clear)</button>
+</div>
+<div class="sectionTitle"><h2>Voice Entry</h2></div>
+<div class="row" style="grid-template-columns:1fr;">
+<div class="hint">
+          Workflow: Location → Part # → Stack Height + Paper/No Paper. 
+          For stack height, speak like: <strong>7.25 paper</strong> or <strong>6.5 no paper</strong>.
+        </div>
+</div>
+<div class="miChat" id="miChat"></div>
+<div class="actions">
+<button class="primary" id="miRecord" type="button">🎤 Record Next</button>
+<button disabled="" id="miYes" type="button">Yes (Confirm)</button>
+<button disabled="" id="miNo" type="button">No (Retry)</button>
+<button id="miManual" type="button">Manual Entry</button>
+</div>
+<div class="warn" id="miWarn" style="display:none;"></div>
+<div class="sectionTitle"><h2>Entries</h2><span class="chip" id="miCountChip">0</span></div>
+<div id="miEntries" style="display:grid; gap:10px;"></div>
+<div class="sectionTitle"><h2>Complete Session (Supervisor Sign-off)</h2></div>
+<div class="row"><label>Supervisor Signature</label>
+<div>
+<canvas height="220" id="miSigCanvas" style="width:100%; max-width:100%; border:1px solid rgba(17,24,39,.14); border-radius:14px; background:#fff;" width="900"></canvas>
+<div class="actions" style="margin-top:10px;">
+<button class="danger" id="miSigClear" type="button">Clear Signature</button>
+</div>
+<div class="hint">Draw with finger/mouse. Signature is required to export.</div>
+</div>
+</div>
+<div class="actions">
+<button class="primary" id="miComplete" type="button">Complete + Export Excel</button>
+</div>
+<div class="ok" id="miOk" style="display:none;"></div>
+</div>
+<div class="card rightCol">
+<div class="sectionTitle"><h2>Notes</h2></div>
+<div class="hint">
+        This tab uses browser voice-to-text (Chrome/Edge recommended). If the device can’t capture voice, use Manual Entry.
+      </div>
+</div>
+</div>
+</section>
+</main>
+<!-- Admin modal -->
+<div class="modalBackdrop" id="adminModal" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.55); z-index:9999; padding:18px;">
+<div aria-labelledby="adminTitle" aria-modal="true" class="modal" role="dialog" style="width:min(520px,100%); background:#111827; color:#fff; border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:14px; box-shadow:0 30px 80px rgba(0,0,0,.55);">
+<h3 id="adminTitle" style="margin:0 0 10px; font-size:14px; color:#fff">Admin Mode</h3>
+<p class="sub" style="margin:0 0 12px; font-size:12px; color:rgba(255,255,255,.75)">Enter Admin PIN to edit Master Lists and Checklist Templates.</p>
+<input id="adminPin" inputmode="numeric" placeholder="PIN"/>
+<div class="modalActions" style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px">
+<button id="adminCancel">Cancel</button>
+<button class="primary" id="adminEnter">Unlock</button>
+</div>
+</div>
+</div>
+<!-- Reset confirmation modal -->
+<div class="modalBackdrop" id="resetModal" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.55); z-index:9999; padding:18px;">
+<div aria-labelledby="resetTitle" aria-modal="true" class="modal" role="dialog" style="width:min(520px,100%); background:#111827; color:#fff; border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:14px; box-shadow:0 30px 80px rgba(0,0,0,.55);">
+<h3 id="resetTitle" style="margin:0 0 10px; font-size:14px; color:#fff">Confirm Reset</h3>
+<p class="sub" style="margin:0 0 12px; font-size:12px; color:rgba(255,255,255,.75)">This will clear all fields on the form. Continue?</p>
+<div class="modalActions" style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px">
+<button id="resetCancel">Cancel</button>
+<button class="danger" id="resetConfirm">Yes, Reset</button>
+</div>
+</div>
+</div>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script>
+  // Robust app_v73.js loader (supports root-hosted or subfolder-hosted deployments)
+  (function(){
+    const candidates = ["/app_v73.js","./app_v73.js","app_v73.js"];
+    function tryNext(i){
+      if(i>=candidates.length){
+        console.error("Failed to load app_v73.js from all candidates", candidates);
+        return;
+      }
+      const s=document.createElement("script");
+      s.src=candidates[i];
+      s.defer=true;
+      s.onerror=()=>{ s.remove(); tryNext(i+1); };
+      document.body.appendChild(s);
+    }
+    tryNext(0);
+  })();
+</script>
+
+<script>
+  // Robust Engineering Output loader (supports root-hosted or subfolder-hosted deployments)
+  (function(){
+    const candidates = ["/engineering_output.js","./engineering_output.js","engineering_output.js"];
+    function tryNext(i){
+      if(i>=candidates.length){
+        console.error("Failed to load engineering_output.js from all candidates", candidates);
+        return;
+      }
+      const s=document.createElement("script");
+      s.src=candidates[i];
+      s.defer=true;
+      s.onerror=()=>{ s.remove(); tryNext(i+1); };
+      document.body.appendChild(s);
+    }
+    tryNext(0);
+  })();
+</script>
+
+<script>
+  // Service worker registration (single, safe block)
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      const candidates = ["/sw.js","./sw.js","sw.js"];
+      (function tryReg(i){
+        if(i>=candidates.length) return;
+        navigator.serviceWorker.register(candidates[i]).catch(()=>tryReg(i+1));
+      })(0);
+    });
+  }
+</script>
+
+</body>
+</html>
